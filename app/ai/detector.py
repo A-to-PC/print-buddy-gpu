@@ -73,6 +73,7 @@ class Model:
             # NHWC for CUDA: the model's 7x7 depthwise convs are ~20x slower in cuDNN's default
             # layout (RTX 2060 SUPER: 110 ms a check, same as the CPU; NHWC 5.5 ms)
             wanted = [(p, {"prefer_nhwc": "1"}) if p == "CUDAExecutionProvider" else p for p in wanted]
+            self._ort, self._path, self._opts = ort, path, opts
             self.sess = ort.InferenceSession(str(path), opts, providers=wanted)
             self.provider = GPU_PROVIDERS.get(self.sess.get_providers()[0], "CPU")
         inp = self.meta["input"]
@@ -82,6 +83,20 @@ class Model:
         self.labels = self.meta["labels"]
         self.kinds = self.meta["kinds"]
         self.tag = self.meta.get("tag") or folder.name
+        if not self.lite and self.provider != "CPU":
+            # A GPU session can load and still fail on every run (a GTX 1060 with a cuDNN that has
+            # no kernels for it: "no kernel image is available"), which left no AI at all. One test
+            # run now; if the GPU can't run it, use the CPU.
+            try:
+                self._run(np.zeros((1, 3, self.size, self.size), dtype=np.float32))
+            except Exception as e:
+                self._to_cpu(e)
+
+    def _to_cpu(self, e: Exception):
+        log.warning("AI: the %s can't run the model (%s), using the CPU instead",
+                    self.provider, str(e).splitlines()[0][:300])
+        self.sess = self._ort.InferenceSession(str(self._path), self._opts, providers=["CPUExecutionProvider"])
+        self.provider = "CPU (GPU failed)"
 
     def _input(self, jpeg: bytes, flip_h=False, flip_v=False, rotation=0):
         from PIL import Image, ImageOps
@@ -99,7 +114,13 @@ class Model:
     def _run(self, x):
         if self.lite:
             return self.lite.score(x[0])
-        return self.sess.run([self.meta["output"]["name"]], {self.meta["input"]["name"]: x})[0][0]
+        try:
+            return self.sess.run([self.meta["output"]["name"]], {self.meta["input"]["name"]: x})[0][0]
+        except Exception as e:
+            if self.provider.startswith("CPU"):
+                raise
+            self._to_cpu(e)   # the GPU failed mid-way (driver or library trouble): carry on on the CPU
+            return self.sess.run([self.meta["output"]["name"]], {self.meta["input"]["name"]: x})[0][0]
 
     def score(self, jpeg: bytes, flip_h=False, flip_v=False, rotation=0) -> dict[str, float]:
         out = self._run(self._input(jpeg, flip_h, flip_v, rotation))

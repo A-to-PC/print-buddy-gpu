@@ -34,6 +34,7 @@ Then start with the GPU file as well (it builds heavy with PB_GPU=on):
 docker compose -f docker/docker-compose.yml -f docker/docker-compose.gpu.yml up -d --build
 The log says "AI: loaded model ... on GPU (CUDA)" when the GPU is used, "on CPU" when it isn't.
 CUDA and cuDNN come with the image (about 5.6 GB), so nothing else goes on the host.
-Works on GTX 10xx (Pascal) cards and newer. Measured on an RTX 2060 SUPER: 15 ms a check (heavy), 113 ms on the CPU.
+Tested working on an RTX 2060 SUPER: 15 ms a check (heavy), 113 ms on the CPU. GTX 10xx (Pascal) cards
+do not run it on the GPU yet; when the GPU can't run the model, the AI uses the CPU instead.
 Without docker compose: docker build -f docker/Dockerfile --build-arg PB_AI=heavy --build-arg PB_GPU=on -t printer-buddy .
 and run it with --gpus all (or --runtime=nvidia -e NVIDIA_VISIBLE_DEVICES=all), --network host and -v <folder>:/data.

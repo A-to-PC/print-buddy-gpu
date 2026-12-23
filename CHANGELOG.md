@@ -2,6 +2,20 @@
 
 All changes to Printer Buddy, newest first.
 
+################################2026-12-23 A-to-PC cpu-fallback################################
+
+## AI uses the CPU when the GPU can't run the model
+
+- A GPU session can load and still fail on every check: on a GTX 1060 with cuDNN 9.29, every check failed with "no kernel image is available for execution on the device", and the watcher logged it and carried on with no AI at all. The model now does one test run when it loads; if the GPU can't run it, it uses the CPU, logs `AI: the GPU (CUDA) can't run the model (...), using the CPU instead`, and shows `CPU (GPU failed)` as where the model runs. A GPU that fails later, mid-way, switches to the CPU the same way.
+- `docker/README.txt` said the image works on GTX 10xx (Pascal) cards; it now says those cards do not run it on the GPU yet.
+
+Lines changed:
+- `app/ai/detector.py` - test run at load, `_to_cpu`, the switch in `_run`
+- `docker/README.txt` - the cards it works on
+- `CHANGELOG.md` - this entry
+
+################################end of entry################################
+
 ################################2026-12-23 A-to-PC pascal-correction################################
 
 ## Print Buddy GPU: GTX 10xx (Pascal) does not work yet
