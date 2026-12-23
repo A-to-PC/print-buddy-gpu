@@ -1,0 +1,27 @@
+#LICENSE
+#
+#Copyright (C) 2026  sterling motuz <Sterling@dexabyte.ca>
+#
+#for https://github.com/printer-buddy/printer-buddy
+#
+#SPDX-License-Identifier: AGPL-3.0-only
+#
+#Additional term (AGPL-3.0 section 7b, keep author credit): keep this header
+#
+#Additional term (AGPL-3.0 section 7c, mark changed versions): if you make any changes, you must include a CHANGELOG with all changes and their dates
+# AI detection on an NVIDIA GPU. Use it on top of docker-compose.yml:
+#   docker compose -f docker/docker-compose.yml -f docker/docker-compose.gpu.yml up -d --build
+# The host needs the NVIDIA driver and the NVIDIA container toolkit (docker run --gpus all works).
+services:
+  printer-monitor:
+    build:
+      args:
+        PB_AI: ${PB_AI:-heavy}
+        PB_GPU: "on"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

@@ -1,3 +1,33 @@
+# Print Buddy GPU
+
+A fork of [Printer Buddy](https://github.com/printer-buddy/printer-buddy) by sterling motuz that runs its AI failure detection on an NVIDIA GPU in Docker, with an Unraid template. Everything else is Printer Buddy as it is; its own README follows below. All changes, with their dates, are in [CHANGELOG.md](CHANGELOG.md).
+
+**What it adds**
+
+- A Docker image with the heavy AI model on the GPU: `ghcr.io/a-to-pc/print-buddy-gpu:latest`.
+- About 7 times faster checks: 15 ms on an RTX 2060 SUPER against 113 ms on the CPU, with the same scores.
+- Works on GTX 10xx (Pascal) cards and newer. CUDA and cuDNN come inside the image (about 5.6 GB), so the host needs only the NVIDIA driver.
+
+**Unraid**
+
+1. Install the **Nvidia-Driver** plugin from Community Apps and reboot if it asks.
+2. Community Apps (once it is listed there): search **Print Buddy GPU** and install. Until then: Docker, Add Container, Template repositories, add `https://github.com/A-to-PC/print-buddy-gpu`, then pick Print-Buddy-GPU.
+3. Check the web UI port is free on the server (8080 by default), then Apply.
+4. Open the web UI, pick your printers. The container log says `AI: loaded model heavy-v1.5 on GPU (CUDA)` when the GPU is used.
+
+**Any Linux box with Docker and an NVIDIA GPU**
+
+Needs the NVIDIA driver and the NVIDIA container toolkit (`docker run --rm --gpus all ubuntu nvidia-smi` should list the card).
+
+```bash
+docker run -d --name print-buddy-gpu --gpus all --network host --restart unless-stopped \
+  -v ~/print-buddy-gpu:/data ghcr.io/a-to-pc/print-buddy-gpu:latest
+```
+
+Or build it yourself: `docker compose -f docker/docker-compose.yml -f docker/docker-compose.gpu.yml up -d --build` (see `docker/README.txt`).
+
+---
+
 <p align="center"><img src="assets/logo.png" alt="Printer Buddy" width="220"></p>
 
 # Printer Buddy (Lite, remote mode)

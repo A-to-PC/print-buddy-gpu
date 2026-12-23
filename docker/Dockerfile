@@ -11,16 +11,23 @@ COPY printer-buddy.env.example docker/entrypoint.sh ./
 ARG PB_CHANNEL=stable
 # AI detection: off, lite, basic or heavy
 ARG PB_AI=off
+# NVIDIA GPU for AI detection: off or on. With on, basic and heavy install
+# onnxruntime-gpu with its CUDA and cuDNN libraries, so the host needs only the
+# NVIDIA driver; start the container with the GPU (docker/README.txt)
+ARG PB_GPU=off
 # notifications: basic or advanced
 ARG PB_NOTIFY=basic
 # parts taken from nightly while the rest follow PB_CHANNEL, e.g. ui,notify
 ARG PB_NIGHTLY=
-ENV PB_CHANNEL=$PB_CHANNEL PB_AI=$PB_AI PB_NOTIFY=$PB_NOTIFY PB_NIGHTLY=$PB_NIGHTLY PB_DOCKER=1
-COPY requirements/ai.txt requirements/ai-lite.txt ./requirements/
-RUN case "$PB_AI" in \
+ENV PB_CHANNEL=$PB_CHANNEL PB_AI=$PB_AI PB_GPU=$PB_GPU PB_NOTIFY=$PB_NOTIFY PB_NIGHTLY=$PB_NIGHTLY PB_DOCKER=1
+COPY requirements/ai.txt requirements/ai-lite.txt requirements/ai-gpu-docker.txt ./requirements/
+RUN case "$PB_GPU" in on|off) ;; *) echo "PB_GPU must be on or off" >&2; exit 1 ;; esac \
+ && case "$PB_AI" in \
       off) ;; \
       lite) pip install --no-cache-dir -r requirements/ai-lite.txt ;; \
-      basic|heavy) pip install --no-cache-dir -r requirements/ai.txt ;; \
+      basic|heavy) if [ "$PB_GPU" = on ]; then pip install --no-cache-dir -r requirements/ai-gpu-docker.txt \
+                     && ls -d /usr/local/lib/python3*/site-packages/nvidia/*/lib > /etc/ld.so.conf.d/nvidia-pip.conf && ldconfig; \
+                   else pip install --no-cache-dir -r requirements/ai.txt; fi ;; \
       *) echo "PB_AI must be off, lite, basic or heavy" >&2; exit 1 ;; \
     esac
 RUN rm -f app/core/notify.py app/media/timelapse.py \

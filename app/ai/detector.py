@@ -70,6 +70,9 @@ class Model:
             opts.intra_op_num_threads = 2
             avail = ort.get_available_providers()
             wanted = [p for p in GPU_PROVIDERS if p in avail] + ["CPUExecutionProvider"]
+            # NHWC for CUDA: the model's 7x7 depthwise convs are ~20x slower in cuDNN's default
+            # layout (RTX 2060 SUPER: 110 ms a check, same as the CPU; NHWC 5.5 ms)
+            wanted = [(p, {"prefer_nhwc": "1"}) if p == "CUDAExecutionProvider" else p for p in wanted]
             self.sess = ort.InferenceSession(str(path), opts, providers=wanted)
             self.provider = GPU_PROVIDERS.get(self.sess.get_providers()[0], "CPU")
         inp = self.meta["input"]

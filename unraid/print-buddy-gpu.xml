@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<!-- Print Buddy GPU: a fork of Printer Buddy (https://github.com/printer-buddy/printer-buddy,
+     Copyright (C) 2026 sterling motuz, AGPL-3.0-only). Changes and their dates: CHANGELOG.md. -->
+<Container version="2">
+  <Name>Print-Buddy-GPU</Name>
+  <Repository>ghcr.io/a-to-pc/print-buddy-gpu:latest</Repository>
+  <Registry>https://github.com/A-to-PC/print-buddy-gpu/pkgs/container/print-buddy-gpu</Registry>
+  <Network>host</Network>
+  <Shell>bash</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/A-to-PC/print-buddy-gpu/issues</Support>
+  <Project>https://github.com/A-to-PC/print-buddy-gpu</Project>
+  <Overview>Printer Buddy, a self-hosted monitor for Klipper printers, with its AI failure detection (spaghetti, warping, first layer, stringing, blobs, cracks) running on an NVIDIA GPU. Needs the Nvidia-Driver plugin. Host network so it can find printers on your network. Open the web UI and pick the printers to watch.</Overview>
+  <Category>Tools:</Category>
+  <WebUI>http://[IP]:[PORT:8080]/</WebUI>
+  <TemplateURL>https://raw.githubusercontent.com/A-to-PC/print-buddy-gpu/gpu/unraid/print-buddy-gpu.xml</TemplateURL>
+  <Icon>https://raw.githubusercontent.com/A-to-PC/print-buddy-gpu/gpu/assets/logo.png</Icon>
+  <ExtraParams>--runtime=nvidia</ExtraParams>
+  <Config Name="App data" Target="/data" Default="/mnt/user/appdata/print-buddy-gpu" Mode="rw" Description="Printers, settings, box ID and the AI model (about 110 MB)." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/print-buddy-gpu</Config>
+  <Config Name="Web UI port" Target="PORT" Default="8080" Mode="" Description="Port for the web UI. Host network, so it must be free on the server." Type="Variable" Display="always" Required="true" Mask="false">8080</Config>
+  <Config Name="Printer network" Target="SCAN_SUBNETS" Default="" Mode="" Description="Network to search for printers, e.g. 192.168.1.0/24. Empty = the server's own /24." Type="Variable" Display="always" Required="false" Mask="false"></Config>
+  <Config Name="Remote share links" Target="PB_REMOTE" Default="off|on" Mode="" Description="on = share links that work from outside your network (a tunnel). off = local only." Type="Variable" Display="always" Required="false" Mask="false">off</Config>
+  <Config Name="NVIDIA GPU" Target="NVIDIA_VISIBLE_DEVICES" Default="all" Mode="" Description="all, or the GPU's UUID from the Nvidia-Driver plugin page." Type="Variable" Display="always" Required="true" Mask="false">all</Config>
+  <Config Name="NVIDIA capabilities" Target="NVIDIA_DRIVER_CAPABILITIES" Default="compute,utility" Mode="" Description="Leave as is." Type="Variable" Display="advanced" Required="true" Mask="false">compute,utility</Config>
+</Container>

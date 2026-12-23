@@ -2,6 +2,32 @@
 
 All changes to Printer Buddy, newest first.
 
+################################2026-12-23 A-to-PC gpu-docker################################
+
+## Print Buddy GPU: AI detection on an NVIDIA GPU in Docker, and an Unraid template
+
+- New build choice `PB_GPU=on` (default `off`). With `PB_AI=basic` or `heavy` it installs onnxruntime-gpu with its CUDA and cuDNN libraries, so the host needs only the NVIDIA driver and the container toolkit.
+- onnxruntime-gpu is held below 1.27: 1.27 and later are built for CUDA 13, which has no support for GTX 10xx (Pascal) cards. 1.26 is the last CUDA 12 build.
+- The CUDA and cuDNN libraries from the Python packages are added to the loader path (`/etc/ld.so.conf.d/nvidia-pip.conf`); without that the GPU never loads and AI runs on the CPU.
+- `docker/docker-compose.gpu.yml` starts it with the GPU: `docker compose -f docker/docker-compose.yml -f docker/docker-compose.gpu.yml up -d --build`.
+- The CUDA provider runs in NHWC (`prefer_nhwc`). The heavy model's 7x7 depthwise convolutions are about 20 times slower in cuDNN's default layout: on an RTX 2060 SUPER the model took 110 ms on the GPU, the same as on the CPU, and 5.5 ms with NHWC. A whole check (picture and model) is 15 ms on the GPU and 113 ms on the CPU, with the same scores. This also applies to plain installs with an NVIDIA GPU.
+
+*Why:* the Docker image ran AI on the CPU only, and there was no Unraid template.
+
+Lines changed:
+- `docker/Dockerfile` - `PB_GPU` build choice, its check, the GPU install and the loader path
+- `docker/docker-compose.yml` - `PB_GPU` build arg
+- `docker/docker-compose.gpu.yml` - new
+- `requirements/ai-gpu-docker.txt` - new
+- `app/ai/detector.py` - NHWC for the CUDA provider
+- `docker/README.txt` - the GPU choice and how to start it
+- `.github/workflows/gpu-image.yml` - new: builds the GPU image and pushes it to ghcr.io/a-to-pc/print-buddy-gpu
+- `unraid/print-buddy-gpu.xml` - new: the Unraid template (host network, NVIDIA runtime, app data folder, port)
+- `README.md` - a Print Buddy GPU section at the top; Printer Buddy's README unchanged below it
+- `CHANGELOG.md` - this entry
+
+################################end of entry################################
+
 ################################2026-12-05 intensivecarebear80 themes/fluidd-import-review-2################################
 
 ## Fluidd/Mainsail theme import: the second review

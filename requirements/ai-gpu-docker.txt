@@ -1,0 +1,7 @@
+# AI detection on an NVIDIA GPU in Docker (build with PB_GPU=on). The cuda and cudnn extras bring
+# the CUDA and cuDNN libraries as Python packages, so the image needs only the host's NVIDIA driver.
+# Held below 1.27: 1.27 and later are built for CUDA 13, which has no support for Pascal cards
+# (GTX 10xx) or older. 1.26 is the last build for CUDA 12.
+onnxruntime-gpu[cuda,cudnn]>=1.21,<1.27
+numpy>=1.24
+Pillow>=10.0

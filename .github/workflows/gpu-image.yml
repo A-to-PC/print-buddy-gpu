@@ -1,0 +1,49 @@
+#LICENSE
+#
+#Copyright (C) 2026  sterling motuz <Sterling@dexabyte.ca>
+#
+#for https://github.com/printer-buddy/printer-buddy
+#
+#SPDX-License-Identifier: AGPL-3.0-only
+#
+#Additional term (AGPL-3.0 section 7b, keep author credit): keep this header
+#
+#Additional term (AGPL-3.0 section 7c, mark changed versions): if you make any changes, you must include a CHANGELOG with all changes and their dates
+# Print Buddy GPU: builds the NVIDIA GPU image (PB_AI=heavy, PB_GPU=on) and pushes it to
+# ghcr.io/a-to-pc/print-buddy-gpu, the image the Unraid template pulls.
+name: GPU image
+on:
+  push:
+    branches: [gpu]
+    paths: [app/**, bambu-convert/**, docker/**, requirements/**, scripts/**, printer-buddy.env.example, .github/workflows/gpu-image.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile
+          build-args: |
+            PB_AI=heavy
+            PB_GPU=on
+          push: true
+          tags: |
+            ghcr.io/a-to-pc/print-buddy-gpu:latest
+            ghcr.io/a-to-pc/print-buddy-gpu:${{ github.sha }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/A-to-PC/print-buddy-gpu
+            org.opencontainers.image.title=Print Buddy GPU
+            org.opencontainers.image.description=Printer Buddy with AI failure detection on an NVIDIA GPU
+            org.opencontainers.image.licenses=AGPL-3.0-only
