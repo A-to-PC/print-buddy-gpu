@@ -2,6 +2,18 @@
 
 All changes to Printer Buddy, newest first.
 
+################################2026-12-23 A-to-PC pascal-proven################################
+
+## README: GTX 10xx (Pascal) tested working
+
+- With cuDNN 9.10.2.21 (the pascal-cudnn entry), the Unraid container on a GTX 1060 6GB scores on the GPU: manual checks return scores with the model on GPU (CUDA), and the watcher scores a real two-colour print every 10 seconds. The README now says GTX 10xx is tested working, and that the AI falls back to the CPU when the GPU can't run the model.
+
+Lines changed:
+- `README.md` - the cards it works on, the CPU fallback
+- `CHANGELOG.md` - this entry
+
+################################end of entry################################
+
 ################################2026-12-23 A-to-PC pascal-cudnn################################
 
 ## GTX 10xx (Pascal) cards run the AI on the GPU
