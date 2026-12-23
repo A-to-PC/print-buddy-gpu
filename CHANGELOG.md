@@ -2,6 +2,18 @@
 
 All changes to Printer Buddy, newest first.
 
+################################2026-12-23 A-to-PC unraid-readme################################
+
+## Print Buddy GPU: Unraid install step 2 is the tested one
+
+- Unraid step 2 now downloads the template into Unraid's user templates with `wget` and installs it from Docker, Add Container. That is the way it was installed and tested on an Unraid 7.4.1 server with a GTX 1060. The Template repositories way it replaces was never tested.
+
+Lines changed:
+- `README.md` - Unraid step 2
+- `CHANGELOG.md` - this entry
+
+################################end of entry################################
+
 ################################2026-12-23 A-to-PC gpu-docker################################
 
 ## Print Buddy GPU: AI detection on an NVIDIA GPU in Docker, and an Unraid template

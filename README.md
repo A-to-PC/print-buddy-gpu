@@ -11,7 +11,13 @@ A fork of [Printer Buddy](https://github.com/printer-buddy/printer-buddy) by ste
 **Unraid**
 
 1. Install the **Nvidia-Driver** plugin from Community Apps and reboot if it asks.
-2. Community Apps (once it is listed there): search **Print Buddy GPU** and install. Until then: Docker, Add Container, Template repositories, add `https://github.com/A-to-PC/print-buddy-gpu`, then pick Print-Buddy-GPU.
+2. Get the template. Open the Unraid terminal (the `>_` icon top right) and paste:
+
+   ```bash
+   wget -O /boot/config/plugins/dockerMan/templates-user/my-Print-Buddy-GPU.xml https://raw.githubusercontent.com/A-to-PC/print-buddy-gpu/gpu/unraid/print-buddy-gpu.xml
+   ```
+
+   Then Docker, Add Container, and pick **Print-Buddy-GPU** from the Template list.
 3. Check the web UI port is free on the server (8080 by default), then Apply.
 4. Open the web UI, pick your printers. The container log says `AI: loaded model heavy-v1.5 on GPU (CUDA)` when the GPU is used.
 
