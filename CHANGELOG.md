@@ -2,6 +2,18 @@
 
 All changes to Printer Buddy, newest first.
 
+################################2026-12-23 A-to-PC pascal-correction################################
+
+## Print Buddy GPU: GTX 10xx (Pascal) does not work yet
+
+- The README said the image works on GTX 10xx (Pascal) cards. It does not: on a GTX 1060 the model loads on the GPU, but every check fails at the first layer with "no kernel image is available for execution on the device" (cuDNN 9.29 in the image), with or without NHWC. With no check working there is no AI detection on those cards. The README now says it is tested on an RTX 2060 SUPER and that GTX 10xx is not working yet.
+
+Lines changed:
+- `README.md` - the cards it works on
+- `CHANGELOG.md` - this entry
+
+################################end of entry################################
+
 ################################2026-12-23 A-to-PC unraid-readme################################
 
 ## Print Buddy GPU: Unraid install step 2 is the tested one

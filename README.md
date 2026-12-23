@@ -6,7 +6,8 @@ A fork of [Printer Buddy](https://github.com/printer-buddy/printer-buddy) by ste
 
 - A Docker image with the heavy AI model on the GPU: `ghcr.io/a-to-pc/print-buddy-gpu:latest`.
 - About 7 times faster checks: 15 ms on an RTX 2060 SUPER against 113 ms on the CPU, with the same scores.
-- Works on GTX 10xx (Pascal) cards and newer. CUDA and cuDNN come inside the image (about 5.6 GB), so the host needs only the NVIDIA driver.
+- Tested working on an RTX 2060 SUPER (RTX 20xx, Turing). CUDA and cuDNN come inside the image (about 5.6 GB), so the host needs only the NVIDIA driver.
+- **GTX 10xx (Pascal) cards do not work yet:** the model loads, but every check fails on the card ("no kernel image is available for execution on the device"), so there is no AI detection on them. Being fixed; this line changes once it is tested working on a GTX 1060.
 
 **Unraid**
 
