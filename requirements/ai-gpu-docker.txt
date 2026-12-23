@@ -3,5 +3,9 @@
 # Held below 1.27: 1.27 and later are built for CUDA 13, which has no support for Pascal cards
 # (GTX 10xx) or older. 1.26 is the last build for CUDA 12.
 onnxruntime-gpu[cuda,cudnn]>=1.21,<1.27
+# cuDNN held at 9.10.2.21: later ones have no kernels for Pascal (GTX 10xx). On a GTX 1060, 9.10.2.21
+# runs the heavy model in 15 ms; 9.15.1.9 and 9.29.0.40 fail every check ("no kernel image is
+# available for execution on the device"). 9.10.2.21 also tested on an RTX 2060 SUPER (7.6 ms).
+nvidia-cudnn-cu12==9.10.2.21
 numpy>=1.24
 Pillow>=10.0

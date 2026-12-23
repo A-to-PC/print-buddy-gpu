@@ -2,6 +2,18 @@
 
 All changes to Printer Buddy, newest first.
 
+################################2026-12-23 A-to-PC pascal-cudnn################################
+
+## GTX 10xx (Pascal) cards run the AI on the GPU
+
+- cuDNN is held at 9.10.2.21. The image had cuDNN 9.29.0.40, which has no kernels for Pascal cards: on a GTX 1060 every check failed ("no kernel image is available for execution on the device"). Tested on the GTX 1060 with the same image and only cuDNN changed: 9.10.2.21 runs the heavy model in 15 ms on the GPU (582 ms on that server's CPU), same scores as the CPU; 9.15.1.9 still fails. 9.10.2.21 on an RTX 2060 SUPER: 7.6 ms.
+
+Lines changed:
+- `requirements/ai-gpu-docker.txt` - `nvidia-cudnn-cu12==9.10.2.21`
+- `CHANGELOG.md` - this entry
+
+################################end of entry################################
+
 ################################2026-12-23 A-to-PC cpu-fallback################################
 
 ## AI uses the CPU when the GPU can't run the model
